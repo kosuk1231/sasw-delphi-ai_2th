@@ -923,6 +923,15 @@ function sigImages(){
   const vec=paths.slice(0,300).map(pts=>pts.slice(0,1500).map(p=>{ const q=f1.map(p); return [Math.round(q[0]*10)/10, Math.round(q[1]*10)/10]; }));
   return { sig: raw.toDataURL('image/png'), stamp: st.toDataURL('image/png'), vec, vecWidth: Math.round(Math.max(5, Math.min(12, 2.6*f1.r))*10)/10 };
 }
+function setTax(type){
+  const t=S.rc.taxes.find(x=>x.type===type); if(!t) return;
+  RC.taxType=type;
+  $$('[data-tax]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.tax===type)));
+  $('#rTax').innerHTML=`${won(t.tax)}원 <span class="muted">(${esc(t.type)} ${(t.rate*100).toFixed(1)}%${t.tax?'':' · 과세 대상 아님'})</span>`;
+  $('#rNet').innerHTML=`${won(t.net)}원`;
+  const sum=$('#rSum'); if(sum) sum.textContent=`${t.type} · 원천징수 ${won(t.tax)}원 · 실수령액 ${won(t.net)}원`;
+  $$('[data-tax]').forEach(b=>b.closest('td').classList.remove('ferr'));
+}
 function receiptClick(t){
   const tx=t.closest('[data-tax]'); if(tx){ setTax(tx.dataset.tax); return true; }
   const ag=t.closest('[data-ag]');
