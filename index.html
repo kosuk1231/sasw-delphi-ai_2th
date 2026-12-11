@@ -201,7 +201,7 @@ body.away #app{filter:blur(16px)}
 .place{font-size:12.5px;font-weight:700;color:#175cd3;background:#eff8ff;border:1px solid #b2ddff;border-radius:7px;padding:2px 9px}
 .blk{border-radius:10px;padding:10px 13px;margin:8px 0;font-size:15.5px;line-height:1.7}
 .blk .bl{display:block;font-size:12px;font-weight:800;letter-spacing:.02em;margin-bottom:2px}
-.blk.orig{background:#f6f7f9;color:#475467}
+.blk.orig{background:#f6f7f9;color:#1d2939}
 .blk.orig .bl{color:#667085}
 .blk.note{background:#fffaeb;border:1px solid #fde7b0;color:#5b3d07;font-size:14.5px}
 .blk.note .bl{color:#b54708}
@@ -209,7 +209,9 @@ body.away #app{filter:blur(16px)}
 .blk.prop .bl{color:var(--brand)}
 .blk.plain{background:#f6f7f9;color:#475467;font-size:14.5px}
 ins{background:#d3f8df;color:#054f31;text-decoration:none;border-radius:3px;padding:0 1px}
-del{background:#fee4e2;color:#b42318;text-decoration:line-through;text-decoration-color:rgba(180,35,24,.6);border-radius:3px;padding:0 1px}
+del{background:none;color:inherit;text-decoration:underline dotted #f79009;text-decoration-thickness:2px;text-underline-offset:4px}
+.bl em{font-style:normal;font-weight:600;color:#b54708;margin-left:4px}
+body.nodiff .bl em{display:none}
 body.nodiff ins{background:none;color:inherit}
 body.nodiff del{background:none;color:inherit;text-decoration:none}
 .alt{display:inline-block;font-size:13px;color:#475467;background:#fff;border:1px dashed #98a2b3;border-radius:6px;padding:0 6px;margin:0 2px}
@@ -534,7 +536,7 @@ function pageGuide(){
     <ol class="methods">
       <li>응답은 입력하는 대로 자동 저장됩니다. 같은 접속코드로 다시 들어오면 이어서 쓸 수 있으며, 마지막 화면에서 [제출하기]를 눌러야 응답이 완료됩니다.</li>
       <li>1차와 같은 번호의 문항에는 <span class="my1">내 1차 점수</span>가 표시됩니다. 1차에 적으신 의견이 있으면 [내 1차 의견]을 눌러 볼 수 있습니다.</li>
-      <li>1차 원문과 수정안은 바뀐 부분을 색으로 표시했습니다. <ins>새로 들어간 말</ins> <del>빠진 말</del> — 각 화면 위 [바뀐 부분 표시] 단추로 끄고 켤 수 있습니다.</li>
+      <li>1차 원문은 지우지 않고 그대로 보여 드리며, 수정안에서 바뀐 말에만 <del>점선 밑줄</del>을 그었습니다. 수정안에서 새로 들어간 말은 <ins>초록색</ins>으로 표시했습니다. 각 화면 위 [바뀐 부분 표시] 단추로 표시를 끄면 두 문장을 깨끗한 글자로만 볼 수 있습니다.</li>
       <li>선택지 가운데 ‘삭제’를 고르신 문항은 점수를 비워 두셔도 됩니다.</li>
     </ol>
   </div>
@@ -581,6 +583,7 @@ function renderBlocks(it){
     const [lab,txt]=b;
     let cls='plain', body=esc(txt);
     if(lab==='1차 원문'){ cls='orig'; if(origHtml) body=origHtml; }
+    if(lab==='1차 원문' && origHtml) return `<div class="blk ${cls}"><span class="bl">${esc(lab)}<em>· 점선 밑줄 = 수정안에서 바뀐 말</em></span>${withAlt(body)}</div>`;
     else if(NOTE.includes(lab)) cls='note';
     else if(PROP.includes(lab)){ cls='prop'; if(DIFFABLE.includes(lab) && propHtml[k]!==undefined){ body=propHtml[k]; } if(DIFFABLE.includes(lab)) k++; }
     return `<div class="blk ${cls}">${lab?`<span class="bl">${esc(lab)}</span>`:''}${withAlt(body)}</div>`;
